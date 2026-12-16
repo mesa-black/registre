@@ -46,6 +46,8 @@ jobs:
       -
         name: Record
         run: |
+          # Nothing closed yet, nothing to record.
+          [ -d sceaux ] || exit 0
           git add sceaux
           git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
