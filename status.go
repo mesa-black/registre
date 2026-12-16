@@ -69,6 +69,15 @@ type Summary struct {
 	Window    int
 	Sites     []Site
 	Incidents []Incident // most recent first
+	Hours     Hours
+}
+
+// Hours are every site's measurements hour by hour (UTC) since the journal's
+// first hour, for the page's gauge: it spreads any period over the strip's
+// fixed number of cells.
+type Hours struct {
+	Start int64      `json:"start"` // the first hour, Unix seconds
+	Sites [][][2]int `json:"sites"` // [site][hour] = {answered, measured}
 }
 
 // Summarize reads the entries over a window of days ending today (UTC).
@@ -88,6 +97,23 @@ func Summarize(entries []Entry, targets []Target, head string, now time.Time, wi
 			site.Days[d].Date = first.AddDate(0, 0, d)
 		}
 		s.Sites = append(s.Sites, site)
+	}
+	if len(entries) > 0 {
+		start := entries[0].At.UTC().Truncate(time.Hour)
+		n := int(now.Truncate(time.Hour).Sub(start).Hours()) + 1
+		s.Hours.Start = start.Unix()
+		for range targets {
+			s.Hours.Sites = append(s.Hours.Sites, make([][2]int, n))
+		}
+		for _, e := range entries {
+			i, ok := index[e.Target]
+			if h := int(e.At.UTC().Sub(start).Hours()); ok && h >= 0 && h < n {
+				s.Hours.Sites[i][h][1]++
+				if e.Up {
+					s.Hours.Sites[i][h][0]++
+				}
+			}
+		}
 	}
 	open := map[string]*Incident{}
 	var incidents []Incident

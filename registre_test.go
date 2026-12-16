@@ -141,10 +141,26 @@ func TestPage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{head, "a.example", "Les pannes inscrites", "5 min", `target="_blank" rel="noopener"`} {
+	for _, want := range []string{head, "a.example", "Les pannes inscrites", "5 min", `target="_blank" rel="noopener"`, `id="mesures"`, `"sites":[[[`, "jauge.js"} {
 		if !strings.Contains(string(page), want) {
 			t.Errorf("page lacks %q", want)
 		}
+	}
+}
+
+// The hours behind the gauge: one slot per hour from the journal's first,
+// the answered and the measured in each.
+func TestHours(t *testing.T) {
+	dir := journal(t)
+	entries, head, _ := Read(dir)
+	targets := []Target{{"a.example", "https://a.example/"}, {"b.example", "https://b.example/"}}
+	s := Summarize(entries, targets, head, t0.Add(2*time.Hour), 3)
+	if s.Hours.Start != t0.Truncate(time.Hour).Unix() || len(s.Hours.Sites) != 2 || len(s.Hours.Sites[1]) != 3 {
+		t.Fatalf("hours: %+v", s.Hours)
+	}
+	// 23:55 in the first hour, 00:00 and 00:05 in the second; b failed at 00:00.
+	if s.Hours.Sites[1][0] != [2]int{1, 1} || s.Hours.Sites[1][1] != [2]int{1, 2} || s.Hours.Sites[1][2] != [2]int{0, 0} {
+		t.Fatalf("b's hours: %v", s.Hours.Sites[1])
 	}
 }
 

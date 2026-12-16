@@ -73,6 +73,14 @@ h1 span { display: block; font-style: italic; font-size: .46em; color: var(--mar
 h2 { display: flex; align-items: baseline; gap: 1rem; margin: 0 0 1.2rem; font: 400 2rem/1.1 var(--serif); }
 h2 span { font: 500 .72rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--marge); white-space: nowrap; }
 
+/* The gauge: the period the strips cover, from a week to the opening. The
+   cells stay; what each one stands for changes. */
+.jauge { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; margin: -.4rem 0 1.4rem; }
+.jauge[hidden] { display: none; }
+.jauge label { font: 500 .72rem/var(--ligne) var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--doux); }
+.jauge input { flex: 1 1 10rem; max-width: 22rem; margin: 0; accent-color: var(--marge); }
+.jauge output { font: 500 .85rem/var(--ligne) var(--mono); color: var(--encre); }
+
 /* Each site, a ledger line. */
 .sites { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.6rem; }
 .site-tete { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
