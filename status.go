@@ -70,6 +70,7 @@ type Summary struct {
 	Sites     []Site
 	Incidents []Incident // most recent first
 	Hours     Hours
+	Seals     Seals
 }
 
 // Hours are every site's measurements hour by hour (UTC) since the journal's

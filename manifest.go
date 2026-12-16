@@ -157,3 +157,44 @@ func CheckManifests(journal, out string) (int, []string, error) {
 	}
 	return n, problems, nil
 }
+
+// bitcoinTag marks a Bitcoin attestation in an OpenTimestamps proof: there
+// once a block holds the proof, absent while the calendars still keep it.
+var bitcoinTag = []byte{0x05, 0x88, 0x96, 0x0d, 0x73, 0xd7, 0x19, 0x01}
+
+// Seals is what the page says of the sealed days: how many, and where the
+// last one stands.
+type Seals struct {
+	Count    int
+	Last     time.Time // the last sealed day; zero when none is
+	Anchored bool      // its manifest's proof reached a Bitcoin block
+	Signed   bool      // the owner's seal sits beside it
+}
+
+// ReadSeals looks at the days' directories, without checking them: verify
+// does that.
+func ReadSeals(dir string) Seals {
+	var s Seals
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return s
+	}
+	for _, e := range entries {
+		day, err := time.Parse(time.DateOnly, e.Name())
+		if err != nil || !e.IsDir() {
+			continue
+		}
+		if _, err := os.Stat(ManifestPath(dir, e.Name())); err != nil {
+			continue
+		}
+		s.Count++
+		if day.After(s.Last) {
+			s.Last = day
+			proof, _ := os.ReadFile(ManifestPath(dir, e.Name()) + ".ots")
+			s.Anchored = bytes.Contains(proof, bitcoinTag)
+			_, err := os.Stat(filepath.Join(dir, e.Name(), "seal.sig"))
+			s.Signed = err == nil
+		}
+	}
+	return s
+}

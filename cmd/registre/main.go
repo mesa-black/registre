@@ -4,7 +4,7 @@
 //	registre probe  [--targets=targets.json] [--journal=journal] [--from=NAME]
 //	registre verify [journal] [sceaux]
 //	registre manifest [--journal=journal] [--out=sceaux]
-//	registre site   [--targets=targets.json] [--journal=journal] [--out=site/index.html] [--days=90]
+//	registre site   [--targets=targets.json] [--journal=journal] [--sceaux=sceaux] [--out=site/index.html] [--days=90]
 //
 // Exit status: 0 when everything answered (probe) or the chain holds
 // (verify); 1 when a site is down or the chain is broken; 2 on a usage error.
@@ -50,7 +50,7 @@ func usage() {
 	fmt.Fprintln(os.Stderr, "  registre probe  [--targets=targets.json] [--journal=journal] [--from=NAME]")
 	fmt.Fprintln(os.Stderr, "  registre verify [journal] [sceaux]")
 	fmt.Fprintln(os.Stderr, "  registre manifest [--journal=journal] [--out=sceaux]")
-	fmt.Fprintln(os.Stderr, "  registre site   [--targets=targets.json] [--journal=journal] [--out=site/index.html] [--days=90]")
+	fmt.Fprintln(os.Stderr, "  registre site   [--targets=targets.json] [--journal=journal] [--sceaux=sceaux] [--out=site/index.html] [--days=90]")
 	os.Exit(2)
 }
 
@@ -177,6 +177,7 @@ func site(args []string) int {
 	fs := flag.NewFlagSet("site", flag.ExitOnError)
 	targets := fs.String("targets", "targets.json", "the sites measured")
 	journal := fs.String("journal", "journal", "the journal's directory")
+	sceaux := fs.String("sceaux", "sceaux", "where the days' seals live")
 	out := fs.String("out", "site/index.html", "where to write the page")
 	days := fs.Int("days", 90, "days shown on each site's strip")
 	_ = fs.Parse(args)
@@ -190,7 +191,9 @@ func site(args []string) int {
 		fmt.Fprintln(os.Stderr, "journal:", err)
 		return 1
 	}
-	page, err := registre.Page(registre.Summarize(entries, ts, head, time.Now(), *days))
+	summary := registre.Summarize(entries, ts, head, time.Now(), *days)
+	summary.Seals = registre.ReadSeals(*sceaux)
+	page, err := registre.Page(summary)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 2

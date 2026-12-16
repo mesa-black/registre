@@ -78,6 +78,13 @@ go run ./cmd/registre verify journal</code></pre>
   <h3 class="sceau-titre">Le sceau du registre à cet instant</h3>
   <p class="empreinte"><code>{{.Head}}</code></p>
   <p>Notez-le, ou faites une capture. Il dépend de chacune des {{.Entries}} mesures inscrites depuis l'ouverture&nbsp;: si l'une d'elles était effacée ou changée, même par nous, il ne se retrouverait plus dans le journal. <code>registre verify</code> le recalcule, et la ligne suivante le porte dans son champ <code>prev</code>.</p>
+  <h3 class="sceau-titre">Les jours scellés</h3>
+  {{- with .Seals}}{{if .Count}}
+  <p>{{.Count}} jour{{if gt .Count 1}}s{{end}} clos et scellé{{if gt .Count 1}}s{{end}}. Le dernier, le <a href="https://github.com/mesa-black/registre/tree/main/sceaux/{{.Last.Format "2006-01-02"}}" target="_blank" rel="noopener">{{dateFr .Last}}</a>&nbsp;: son manifeste est {{if .Anchored}}ancré dans un bloc Bitcoin{{else}}soumis à Bitcoin, en attente d'un bloc{{end}}, {{if .Signed}}et signé par notre clé{{else}}et sera signé par notre clé une fois l'ancrage complet{{end}}.</p>
+  {{- else}}
+  <p>La première journée sera scellée la nuit qui suit sa fin.</p>
+  {{- end}}{{end}}
+  <p>Chaque nuit, la journée close est résumée dans un manifeste (l'empreinte de son fichier et sa place dans la chaîne), ancré dans Bitcoin par la machine qui mesure, sans clé. Une fois l'ancrage complet, nous le signons avec une clé qui ne quitte pas notre machine, en Ed25519 et ML-DSA-65, empreinte <code>11E9 C5C8 B9BB 02C2 EEE3 DA54 DFA6 3F04</code>. Même en réécrivant ce dépôt, un jour passé ne pourrait plus changer sans que son manifeste cesse de correspondre.</p>
   <p class="note">Ce que le registre ne dit pas&nbsp;: ce que voit un visiteur ailleurs qu'aux États-Unis, où tournent les machines de GitHub ; une panne plus courte que l'intervalle entre deux mesures. Ce qu'il dit, il ne peut plus le retirer.</p>
 </section>
 

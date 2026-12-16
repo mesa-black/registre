@@ -194,6 +194,25 @@ func TestManifests(t *testing.T) {
 	}
 }
 
+func TestReadSeals(t *testing.T) {
+	dir := t.TempDir()
+	for _, d := range []string{"2026-12-15", "2026-12-16"} {
+		os.MkdirAll(dir+"/"+d, 0o755)
+		os.WriteFile(ManifestPath(dir, d), []byte("{}"), 0o644)
+	}
+	os.WriteFile(ManifestPath(dir, "2026-12-15")+".ots", append([]byte("x"), bitcoinTag...), 0o644)
+	os.WriteFile(ManifestPath(dir, "2026-12-16")+".ots", []byte("pending"), 0o644)
+	s := ReadSeals(dir)
+	if s.Count != 2 || s.Last.Format(time.DateOnly) != "2026-12-16" || s.Anchored || s.Signed {
+		t.Fatalf("seals: %+v", s)
+	}
+	os.WriteFile(ManifestPath(dir, "2026-12-16")+".ots", bitcoinTag, 0o644)
+	os.WriteFile(dir+"/2026-12-16/seal.sig", []byte("{}"), 0o644)
+	if s := ReadSeals(dir); !s.Anchored || !s.Signed {
+		t.Fatalf("anchored and signed: %+v", s)
+	}
+}
+
 func TestFrench(t *testing.T) {
 	for d, want := range map[time.Duration]string{20 * time.Second: "moins d'une minute", 7 * time.Minute: "7 min", 2 * time.Hour: "2 h", 134 * time.Minute: "2 h 14 min"} {
 		if got := durFr(d); got != want {
