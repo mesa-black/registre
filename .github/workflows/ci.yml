@@ -1,0 +1,24 @@
+# Format, vet and tests on every push, in the toolchain the Makefile pins:
+# the runner needs Docker and no Go of its own.
+name: CI
+
+on:
+  push:
+    branches: ['**']
+    paths-ignore: ['journal/**', 'site/index.html']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Format, vet and tests
+    runs-on: ubuntu-26.04
+    steps:
+      -
+        name: Checkout
+        uses: actions/checkout@v7
+      -
+        name: Run the checks
+        run: make test ENGINE=docker

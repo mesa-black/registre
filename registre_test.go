@@ -1,0 +1,179 @@
+package registre
+
+import (
+	"bytes"
+	"errors"
+	"os"
+	"strings"
+	"testing"
+	"time"
+)
+
+var t0 = time.Date(2026, 12, 15, 23, 55, 0, 0, time.UTC)
+
+func round(at time.Time, up ...bool) []Entry {
+	names := []string{"a.example", "b.example"}
+	var es []Entry
+	for i, u := range up {
+		e := Entry{At: at, Target: names[i], Up: u, Status: 200, Group: "X25519MLKEM768", TLS: "TLSv1.3"}
+		if !u {
+			e.Status, e.Error = 0, "timeout"
+		}
+		es = append(es, e)
+	}
+	return es
+}
+
+// A journal of three rounds across midnight: two day files.
+func journal(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	for i, up := range [][]bool{{true, true}, {true, false}, {true, true}} {
+		if _, err := Append(dir, round(t0.Add(time.Duration(i)*5*time.Minute), up...)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return dir
+}
+
+func TestChainHoldsAcrossDays(t *testing.T) {
+	dir := journal(t)
+	files, _ := Files(dir)
+	if len(files) != 2 {
+		t.Fatalf("want 2 day files, got %v", files)
+	}
+	entries, head, err := Read(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 6 || entries[0].Prev != Genesis {
+		t.Fatalf("want 6 entries from genesis, got %d", len(entries))
+	}
+	if last, _ := Last(dir); last != head {
+		t.Fatalf("Last %s and Read's head %s differ", last, head)
+	}
+}
+
+// Every way of rewriting the past breaks the chain.
+func TestRewritingIsDetected(t *testing.T) {
+	cases := map[string]func([][]byte) [][]byte{
+		"changed": func(ls [][]byte) [][]byte {
+			ls[1] = bytes.Replace(ls[1], []byte(`"up":true`), []byte(`"up":false`), 1)
+			return ls
+		},
+		"removed":  func(ls [][]byte) [][]byte { return append(ls[:0:0], ls[1:]...) },
+		"inserted": func(ls [][]byte) [][]byte { return append([][]byte{ls[0]}, ls...) },
+		"swapped":  func(ls [][]byte) [][]byte { ls[0], ls[1] = ls[1], ls[0]; return ls },
+	}
+	for name, rewrite := range cases {
+		t.Run(name, func(t *testing.T) {
+			dir := journal(t)
+			files, _ := Files(dir)
+			data, _ := os.ReadFile(files[0])
+			lines := bytes.Split(bytes.TrimRight(data, "\n"), []byte("\n"))
+			out := bytes.Join(rewrite(lines), []byte("\n"))
+			if err := os.WriteFile(files[0], append(out, '\n'), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			_, _, err := Read(dir)
+			var broken *Broken
+			if !errors.As(err, &broken) {
+				t.Fatalf("a %s line went unnoticed (err %v)", name, err)
+			}
+		})
+	}
+}
+
+func TestAppendRefusesNothingButChainsAfterTheLast(t *testing.T) {
+	dir := journal(t)
+	before, _ := Last(dir)
+	head, err := Append(dir, round(t0.Add(20*time.Minute), true, true))
+	if err != nil {
+		t.Fatal(err)
+	}
+	entries, h, err := Read(dir)
+	if err != nil || h != head {
+		t.Fatalf("chain after append: %v", err)
+	}
+	if entries[6].Prev != before {
+		t.Fatal("the new line does not follow the old head")
+	}
+}
+
+func TestIncidents(t *testing.T) {
+	dir := journal(t)
+	entries, head, _ := Read(dir)
+	targets := []Target{{"a.example", "https://a.example/"}, {"b.example", "https://b.example/"}}
+	s := Summarize(entries, targets, head, t0.Add(time.Hour), 3)
+	if len(s.Incidents) != 1 {
+		t.Fatalf("want one incident, got %+v", s.Incidents)
+	}
+	inc := s.Incidents[0]
+	if len(inc.Targets) != 1 || inc.Targets[0] != "b.example" || inc.Count != 1 || inc.Duration(s.Now) != 5*time.Minute {
+		t.Fatalf("wrong incident %+v", inc)
+	}
+	if b := s.Sites[1]; b.Total != 3 || b.Up != 2 || !b.Hybrid {
+		t.Fatalf("wrong site b: %+v", b)
+	}
+}
+
+func TestOpenIncidentOnTop(t *testing.T) {
+	dir := journal(t)
+	if _, err := Append(dir, round(t0.Add(30*time.Minute), false, true)); err != nil {
+		t.Fatal(err)
+	}
+	entries, head, _ := Read(dir)
+	targets := []Target{{"a.example", "https://a.example/"}, {"b.example", "https://b.example/"}}
+	s := Summarize(entries, targets, head, t0.Add(40*time.Minute), 3)
+	if len(s.Incidents) != 2 || !s.Incidents[0].End.IsZero() || s.Incidents[0].Targets[0] != "a.example" {
+		t.Fatalf("the open incident should come first: %+v", s.Incidents)
+	}
+	if s.Sites[0].Last.Up {
+		t.Fatal("a.example should read as down")
+	}
+}
+
+func TestPage(t *testing.T) {
+	dir := journal(t)
+	entries, head, _ := Read(dir)
+	targets := []Target{{"a.example", "https://a.example/"}, {"b.example", "https://b.example/"}}
+	page, err := Page(Summarize(entries, targets, head, t0.Add(time.Hour), 3))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{head, "a.example", "Les pannes inscrites", "5 min", `target="_blank" rel="noopener"`} {
+		if !strings.Contains(string(page), want) {
+			t.Errorf("page lacks %q", want)
+		}
+	}
+}
+
+func TestFrench(t *testing.T) {
+	for d, want := range map[time.Duration]string{20 * time.Second: "moins d'une minute", 7 * time.Minute: "7 min", 2 * time.Hour: "2 h", 134 * time.Minute: "2 h 14 min"} {
+		if got := durFr(d); got != want {
+			t.Errorf("durFr(%v) = %q, want %q", d, got, want)
+		}
+	}
+	if got := pct(0.99999); got != "99,99 %" {
+		t.Errorf("pct rounds up: %q", got)
+	}
+}
+
+func TestPlatformFallIsOneIncident(t *testing.T) {
+	dir := journal(t)
+	if _, err := Append(dir, round(t0.Add(15*time.Minute), false, false)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Append(dir, round(t0.Add(20*time.Minute), true, true)); err != nil {
+		t.Fatal(err)
+	}
+	entries, head, _ := Read(dir)
+	targets := []Target{{"a.example", "https://a.example/"}, {"b.example", "https://b.example/"}}
+	s := Summarize(entries, targets, head, t0.Add(time.Hour), 3)
+	if len(s.Incidents) != 2 || len(s.Incidents[0].Targets) != 2 {
+		t.Fatalf("both sites down together should be one incident: %+v", s.Incidents)
+	}
+	if got := joinFr(s.Incidents[0].Targets); got != "a.example et b.example" {
+		t.Fatalf("joinFr: %q", got)
+	}
+}

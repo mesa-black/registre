@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Registre — l'état de nos sites, qu'on ne peut pas réécrire</title>
+<meta name="description" content="La disponibilité des sites de BlackMesa, mesurée de l'extérieur toutes les cinq minutes, inscrite dans un journal chaîné, ancré dans Bitcoin chaque jour. Une panne inscrite ne s'efface plus, même par nous.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="registre">
+
+<header class="couverture">
+  <p class="cote">Registre n° 1 · tenu depuis le {{dateFr .Since}}</p>
+  <h1>Registre<span>de l'état de nos sites</span></h1>
+  <p class="chapo">Toutes les cinq minutes, une machine qui n'est pas à nous frappe à la porte de chacun de nos sites et inscrit ce qu'il répond. Chaque ligne porte l'empreinte de la précédente&nbsp;: une panne inscrite ne s'efface plus, même par nous.</p>
+</header>
+
+<section class="folio" aria-labelledby="etat">
+  <h2 id="etat"><span>Folio 1</span>État au {{stampFr .Now}}</h2>
+  <ol class="sites">
+  {{- range .Sites}}
+    <li class="site">
+      <div class="site-tete">
+        <h3><a href="{{.URL}}" target="_blank" rel="noopener">{{.Name}}</a></h3>
+        {{- if not .Measured}}<span class="tampon vide">Pas encore mesuré</span>
+        {{- else if .Last.Up}}<span class="tampon en-service">En service</span>
+        {{- else}}<span class="tampon hors-service">Hors service</span>{{end}}
+      </div>
+      <ol class="bande" aria-label="Les {{len .Days}} derniers jours, du plus ancien au plus récent">
+        {{- range .Days}}<li class="{{cell .}}" title="{{dateFr .Date}} : {{if .Total}}{{.Up}} réponses sur {{.Total}}{{else}}pas de mesure{{end}}"></li>{{end}}
+      </ol>
+      <p class="site-pied">
+        <span><b>{{pct .Share}}</b> sur {{.Measured}} jour{{if gt .Measured 1}}s{{end}}</span>
+        {{- if .Measured}}
+        {{- if .Hybrid}}<span class="hybride">TLS 1.3 · X25519MLKEM768</span>{{else if .Last.Group}}<span class="classique">{{.Last.TLS}} · {{.Last.Group}}</span>{{end}}
+        {{- if .Last.CertDays}}<span>certificat&nbsp;: {{.Last.CertDays}} jours</span>{{end}}
+        {{- if .Last.Millis}}<span>{{.Last.Millis}} ms</span>{{end}}
+        {{- end}}
+      </p>
+    </li>
+  {{- end}}
+  </ol>
+</section>
+
+<section class="folio" aria-labelledby="pannes">
+  <h2 id="pannes"><span>Folio 2</span>Les pannes inscrites</h2>
+  {{- if .Incidents}}
+  <ol class="actes">
+  {{- range .Incidents}}
+    <li class="acte{{if .End.IsZero}} ouvert{{end}}">
+      <p class="acte-date">{{stampFr .Start}}</p>
+      <p class="acte-texte"><b>{{join .Targets}}</b> {{if gt (len .Targets) 1}}ne répondent plus{{else}}ne répond plus{{end}}{{if .Error}} ({{.Error}}){{end}}.
+        {{- if .End.IsZero}} <em>En cours depuis {{dur .}}.</em>{{else}} De retour le {{stampFr .End}}, après {{dur .}}.{{end}}</p>
+      <p class="acte-preuve">{{.Count}} mesure{{if gt .Count 1}}s{{end}} en échec{{if gt (len .Targets) 1}} pour chacun{{end}}</p>
+    </li>
+  {{- end}}
+  </ol>
+  {{- else}}
+  <p class="neant">Néant. Aucune panne inscrite depuis l'ouverture du registre.</p>
+  {{- end}}
+</section>
+
+<section class="folio verifier" aria-labelledby="verifier">
+  <h2 id="verifier"><span>Folio 3</span>Le vérifier sans nous croire</h2>
+  <p>Le registre est un dépôt public. Chaque mesure y est une ligne de <code>journal/</code>, qui porte l'empreinte SHA-256 de la précédente. Retirer, modifier ou ajouter une ligne après coup casse toutes celles qui suivent.</p>
+  <pre><code>git clone https://github.com/mesa-black/registre
+cd registre
+go run ./cmd/registre verify journal</code></pre>
+  <p>La dernière ligne inscrite, {{.Entries}} mesures depuis l'ouverture&nbsp;:</p>
+  <p class="empreinte"><code>{{.Head}}</code></p>
+  <p class="note">Ce que le registre ne dit pas&nbsp;: ce que voit un visiteur ailleurs qu'aux États-Unis, où tournent les machines de GitHub ; une panne plus courte que l'intervalle entre deux mesures. Ce qu'il dit, il ne peut plus le retirer.</p>
+</section>
+
+</main>
+<footer class="pied">
+  <p>Registre est un outil <a href="https://mesa.black/services/" target="_blank" rel="noopener">BlackMesa</a>, comme <a href="https://github.com/mesa-black/sablier" target="_blank" rel="noopener">Sablier</a>, <a href="https://facteur.mesa.black/" target="_blank" rel="noopener">Facteur</a> et <a href="https://stellar.mesa.black/" target="_blank" rel="noopener">Stellar</a>. Code source sous licence MIT sur <a href="https://github.com/mesa-black/registre" target="_blank" rel="noopener">GitHub</a>.</p>
+</footer>
+</body>
+</html>

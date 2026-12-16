@@ -1,0 +1,62 @@
+# Every five minutes (GitHub may start it later, never earlier): measure each
+# site from this runner, outside our servers, append the answers to the
+# chained journal, commit them, and publish the page. A run that finds the
+# chain broken stops before writing anything.
+name: Probe
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+# One round at a time: two rounds writing the journal at once would fork the chain.
+concurrency:
+  group: probe
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: Measure, record, publish
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      -
+        name: Checkout
+        uses: actions/checkout@v7
+      -
+        # A site that is down is written down, not a failed run: the exit
+        # status 1 of probe is expected then; 2 (the journal) is not.
+        name: Measure
+        run: make probe ENGINE=docker FROM=github-runner || [ $? -eq 1 ]
+      -
+        name: Check the chain
+        run: make verify ENGINE=docker
+      -
+        name: Record
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add journal
+          git commit -q -m "Measure $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q origin HEAD:main
+      -
+        name: Draw the page
+        run: make page ENGINE=docker
+      -
+        name: Package the page
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      -
+        id: deploy
+        name: Publish the page
+        uses: actions/deploy-pages@v5

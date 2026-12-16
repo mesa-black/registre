@@ -1,0 +1,130 @@
+/* Registre: a bound ledger. Cream ruled paper, a red double margin, ink. */
+@font-face { font-family: "Instrument Serif"; src: url("fonts/instrument-serif-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Instrument Serif"; font-style: italic; src: url("fonts/instrument-serif-400-italic.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Plex Mono"; src: url("fonts/ibm-plex-mono-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Plex Mono"; font-weight: 500; src: url("fonts/ibm-plex-mono-500-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Bricolage"; src: url("fonts/bricolage-grotesque-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Bricolage"; font-weight: 600; src: url("fonts/bricolage-grotesque-600-normal.woff2") format("woff2"); font-display: swap; }
+
+:root {
+    --papier: #fbf7ec;
+    --reglure: rgba(44, 82, 130, .13);
+    --marge: #c4483d;
+    --encre: #1f2a44;
+    --doux: #5b6275;
+    --vert: #2f6b4f;
+    --rouge: #b03a2e;
+    --ocre: #b7832f;
+    --vide: #e4ddca;
+    --cuir: #4a2f24;
+    --serif: "Instrument Serif", Georgia, serif;
+    --sans: "Bricolage", system-ui, sans-serif;
+    --mono: "Plex Mono", ui-monospace, Menlo, monospace;
+    --ligne: 1.75rem;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --papier: #1d1f24;
+        --reglure: rgba(150, 175, 220, .09);
+        --marge: #a8483f;
+        --encre: #e9e3d3;
+        --doux: #a3a7b3;
+        --vert: #6fbf95;
+        --rouge: #e26a5c;
+        --ocre: #d9a54e;
+        --vide: #33363d;
+        --cuir: #120c0a;
+    }
+}
+
+* { box-sizing: border-box; }
+html { background: var(--cuir); }
+body {
+    margin: 0;
+    padding: clamp(0rem, 2vw, 1.5rem) clamp(0rem, 3vw, 2.5rem);
+    color: var(--encre);
+    font: 400 1.0625rem/var(--ligne) var(--sans);
+}
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+code, pre { font-family: var(--mono); }
+
+/* The page: ruled lines, and the margin's double red line. */
+.registre, .pied {
+    max-width: 62rem;
+    margin: 0 auto;
+    background-color: var(--papier);
+    background-image:
+        linear-gradient(90deg, transparent 3.1rem, var(--marge) 3.1rem, var(--marge) calc(3.1rem + 1px), transparent calc(3.1rem + 1px), transparent 3.35rem, var(--marge) 3.35rem, var(--marge) calc(3.35rem + 1px), transparent calc(3.35rem + 1px)),
+        repeating-linear-gradient(180deg, transparent 0 calc(var(--ligne) - 1px), var(--reglure) calc(var(--ligne) - 1px) var(--ligne));
+}
+.registre { padding: 3rem 1.5rem 2rem 4.4rem; border-radius: 4px 4px 0 0; box-shadow: 0 1px 0 rgba(0,0,0,.08); }
+.pied { padding: 1.2rem 1.5rem 2.5rem 4.4rem; border-radius: 0 0 4px 4px; color: var(--doux); font-size: .9rem; }
+.pied p { margin: 0; }
+
+/* The cover. */
+.couverture { margin-bottom: 2.5rem; }
+.cote { margin: 0; font: 500 .8rem/var(--ligne) var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--doux); }
+h1 { margin: .4rem 0 1rem; font: 400 clamp(3rem, 9vw, 5.4rem)/.95 var(--serif); }
+h1 span { display: block; font-style: italic; font-size: .46em; color: var(--marge); }
+.chapo { max-width: 40rem; margin: 0; font-size: 1.15rem; }
+
+/* A folio: its number in the margin's style, its title in ink. */
+.folio { margin-top: 2.8rem; }
+h2 { display: flex; align-items: baseline; gap: 1rem; margin: 0 0 1.2rem; font: 400 2rem/1.1 var(--serif); }
+h2 span { font: 500 .72rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--marge); white-space: nowrap; }
+
+/* Each site, a ledger line. */
+.sites { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.6rem; }
+.site-tete { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+h3 { margin: 0; font: 600 1.15rem/1.3 var(--sans); }
+h3 a { text-decoration: none; }
+h3 a:hover { text-decoration: underline; }
+.tampon {
+    display: inline-block; padding: .12rem .55rem; border: 2px solid currentColor; border-radius: 3px;
+    font: 500 .72rem/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; transform: rotate(-2deg);
+}
+.en-service { color: var(--vert); }
+.hors-service { color: var(--rouge); transform: rotate(-4deg); }
+.tampon.vide { color: var(--doux); border-style: dashed; }
+
+/* The days: one cell each, the oldest on the left. */
+.bande { list-style: none; margin: .6rem 0 .3rem; padding: 0; display: grid; grid-template-columns: repeat(90, minmax(0, 1fr)); gap: 2px; height: 2rem; }
+.bande li { border-radius: 1px; background: var(--vide); }
+.bande .plein { background: var(--vert); }
+.bande .accroc { background: var(--ocre); }
+.bande .panne { background: var(--rouge); }
+.site-pied { display: flex; flex-wrap: wrap; gap: .2rem 1.2rem; margin: 0; font: 400 .82rem/1.5 var(--mono); color: var(--doux); }
+.site-pied b { color: var(--encre); font-weight: 500; }
+.hybride { color: var(--vert); }
+.classique { color: var(--ocre); }
+
+/* The incidents, as entries in a register. */
+.actes { list-style: none; margin: 0; padding: 0; }
+.acte { display: grid; grid-template-columns: 13rem 1fr; gap: 0 1.5rem; padding: .6rem 0; border-top: 1px dashed var(--reglure); }
+.acte-date { margin: 0; font: 500 .85rem/var(--ligne) var(--mono); color: var(--doux); }
+.acte-texte { margin: 0; }
+.acte-texte em { color: var(--rouge); font-style: normal; font-weight: 600; }
+.acte-preuve { grid-column: 2; margin: 0; font: 400 .78rem/1.5 var(--mono); color: var(--doux); }
+.acte.ouvert .acte-date { color: var(--rouge); }
+.neant { margin: 0; font: italic 400 1.6rem/1.3 var(--serif); color: var(--doux); }
+
+/* How to check it without us. */
+.verifier p { max-width: 44rem; }
+.verifier pre { margin: 1rem 0; padding: .9rem 1rem; overflow-x: auto; border-left: 3px solid var(--marge); background: rgba(0,0,0,.035); font-size: .85rem; line-height: 1.6; }
+.empreinte code { display: block; overflow-wrap: anywhere; font-size: .85rem; }
+.note { color: var(--doux); font-size: .92rem; }
+
+@media (max-width: 40rem) {
+    .registre { padding: 2rem 1rem 1.5rem 2.6rem; border-radius: 0; }
+    .pied { padding-left: 2.6rem; padding-right: 1rem; }
+    .registre, .pied {
+        background-image:
+            linear-gradient(90deg, transparent 1.6rem, var(--marge) 1.6rem, var(--marge) calc(1.6rem + 1px), transparent calc(1.6rem + 1px), transparent 1.8rem, var(--marge) 1.8rem, var(--marge) calc(1.8rem + 1px), transparent calc(1.8rem + 1px)),
+            repeating-linear-gradient(180deg, transparent 0 calc(var(--ligne) - 1px), var(--reglure) calc(var(--ligne) - 1px) var(--ligne));
+    }
+    .bande { grid-template-columns: repeat(45, minmax(0, 1fr)); height: 1.5rem; }
+    .bande li:nth-child(-n+45) { display: none; }
+    h2 { flex-direction: column; gap: .3rem; }
+    .acte { grid-template-columns: 1fr; }
+    .acte-preuve { grid-column: 1; }
+}
