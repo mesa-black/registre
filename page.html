@@ -75,8 +75,9 @@
   <pre><code>git clone https://github.com/mesa-black/registre
 cd registre
 go run ./cmd/registre verify journal</code></pre>
-  <p>La dernière ligne inscrite, {{.Entries}} mesures depuis l'ouverture&nbsp;:</p>
+  <h3 class="sceau-titre">Le sceau du registre à cet instant</h3>
   <p class="empreinte"><code>{{.Head}}</code></p>
+  <p>Notez-le, ou faites une capture. Il dépend de chacune des {{.Entries}} mesures inscrites depuis l'ouverture&nbsp;: si l'une d'elles était effacée ou changée, même par nous, il ne se retrouverait plus dans le journal. <code>registre verify</code> le recalcule, et la ligne suivante le porte dans son champ <code>prev</code>.</p>
   <p class="note">Ce que le registre ne dit pas&nbsp;: ce que voit un visiteur ailleurs qu'aux États-Unis, où tournent les machines de GitHub ; une panne plus courte que l'intervalle entre deux mesures. Ce qu'il dit, il ne peut plus le retirer.</p>
 </section>
 

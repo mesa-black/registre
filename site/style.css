@@ -119,7 +119,9 @@ h3 a:hover { text-decoration: underline; }
 /* How to check it without us. */
 .verifier p { max-width: 44rem; }
 .verifier pre { margin: 1rem 0; padding: .9rem 1rem; overflow-x: auto; border-left: 3px solid var(--marge); background: rgba(0,0,0,.035); font-size: .85rem; line-height: 1.6; }
-.empreinte code { display: block; overflow-wrap: anywhere; font-size: .85rem; }
+.sceau-titre { margin: 1.6rem 0 .4rem; font: 400 1.35rem/1.2 var(--serif); }
+.empreinte { margin: 0; }
+.empreinte code { display: block; overflow-wrap: anywhere; font-size: .85rem; color: var(--marge); }
 .note { color: var(--doux); font-size: .92rem; }
 
 @media (max-width: 40rem) {
