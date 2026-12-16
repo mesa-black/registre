@@ -4,9 +4,11 @@
 # chain broken stops before writing anything.
 name: Probe
 
+# Off the round minutes, where every scheduled workflow on GitHub starts at once
+# and the late ones are dropped.
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '2-59/5 * * * *'
   workflow_dispatch:
 
 # One round at a time: two rounds writing the journal at once would fork the chain.
