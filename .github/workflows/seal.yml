@@ -1,0 +1,54 @@
+# Every night, after the day closes (UTC): write the manifest of the day that
+# ended, anchor it in Bitcoin through the OpenTimestamps calendars, and
+# complete the proofs still waiting for a block. No key here: the owner signs
+# the anchored days from their own machine (make seal), where the key stays.
+name: Seal
+
+on:
+  schedule:
+    - cron: '17 0 * * *'
+  workflow_dispatch:
+
+# The probe's group: one writer of the repository at a time.
+concurrency:
+  group: probe
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  seal:
+    name: Manifest, anchor, record
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    steps:
+      -
+        name: Checkout
+        uses: actions/checkout@v7
+      -
+        # The release that dates the days, by its commit: a moved tag would
+        # not move what runs here.
+        name: Fetch Sablier 0.21.0
+        run: |
+          git clone -q --depth 1 --branch v0.21.0 https://github.com/mesa-black/sablier ../sablier
+          test "$(git -C ../sablier rev-parse HEAD)" = 5c937a5dc262bf23cb2470187a3519203f659559
+      -
+        name: Check the chain and the sealed days
+        run: make verify ENGINE=docker
+      -
+        name: Write the manifests
+        run: make manifest ENGINE=docker
+      -
+        name: Anchor
+        run: make anchor ENGINE=docker
+      -
+        name: Record
+        run: |
+          git add sceaux
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -q -m "Seal $(date -u +%Y-%m-%d)"
+          git push -q origin HEAD:main

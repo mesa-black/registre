@@ -2,6 +2,7 @@ package registre
 
 import (
 	"bytes"
+	"encoding/json"
 	"errors"
 	"os"
 	"strings"
@@ -161,6 +162,35 @@ func TestHours(t *testing.T) {
 	// 23:55 in the first hour, 00:00 and 00:05 in the second; b failed at 00:00.
 	if s.Hours.Sites[1][0] != [2]int{1, 1} || s.Hours.Sites[1][1] != [2]int{1, 2} || s.Hours.Sites[1][2] != [2]int{0, 0} {
 		t.Fatalf("b's hours: %v", s.Hours.Sites[1])
+	}
+}
+
+// A closed day gets one manifest, never rewritten, and verify notices a day
+// changed after it was sealed.
+func TestManifests(t *testing.T) {
+	dir := journal(t)
+	out := t.TempDir()
+	written, err := Manifests(dir, out, t0.Add(time.Hour))
+	if err != nil || len(written) != 1 || !strings.HasSuffix(written[0], "2026-12-15/manifest.json") {
+		t.Fatalf("want the manifest of the 15th only (the 16th is today): %v %v", written, err)
+	}
+	var m Manifest
+	data, _ := os.ReadFile(written[0])
+	if err := json.Unmarshal(data, &m); err != nil || m.Format != ManifestLabel || m.Lines != 2 || m.Prev != Genesis {
+		t.Fatalf("manifest: %+v %v", m, err)
+	}
+	if again, _ := Manifests(dir, out, t0.AddDate(0, 0, 2)); len(again) != 1 || !strings.HasSuffix(again[0], "2026-12-16/manifest.json") {
+		t.Fatalf("two days later, only the 16th is new: %v", again)
+	}
+	if n, problems, _ := CheckManifests(dir, out); n != 2 || len(problems) != 0 {
+		t.Fatalf("check: %d %v", n, problems)
+	}
+	files, _ := Files(dir)
+	f, _ := os.OpenFile(files[0], os.O_APPEND|os.O_WRONLY, 0o644)
+	f.WriteString("\n")
+	f.Close()
+	if _, problems, _ := CheckManifests(dir, out); len(problems) != 1 || !strings.Contains(problems[0], "2026-12-15") {
+		t.Fatalf("a sealed day changed went unnoticed: %v", problems)
 	}
 }
 

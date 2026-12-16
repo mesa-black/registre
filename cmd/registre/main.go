@@ -2,7 +2,8 @@
 // in a chained journal, checks that journal, and draws the status page.
 //
 //	registre probe  [--targets=targets.json] [--journal=journal] [--from=NAME]
-//	registre verify [journal]
+//	registre verify [journal] [sceaux]
+//	registre manifest [--journal=journal] [--out=sceaux]
 //	registre site   [--targets=targets.json] [--journal=journal] [--out=site/index.html] [--days=90]
 //
 // Exit status: 0 when everything answered (probe) or the chain holds
@@ -35,6 +36,8 @@ func main() {
 		os.Exit(verify(os.Args[2:]))
 	case "site":
 		os.Exit(site(os.Args[2:]))
+	case "manifest":
+		os.Exit(manifest(os.Args[2:]))
 	case "version", "--version":
 		fmt.Println(Version)
 	default:
@@ -45,7 +48,8 @@ func main() {
 func usage() {
 	fmt.Fprintf(os.Stderr, "registre %s — the state of our sites, which cannot be rewritten.\n\n", Version)
 	fmt.Fprintln(os.Stderr, "  registre probe  [--targets=targets.json] [--journal=journal] [--from=NAME]")
-	fmt.Fprintln(os.Stderr, "  registre verify [journal]")
+	fmt.Fprintln(os.Stderr, "  registre verify [journal] [sceaux]")
+	fmt.Fprintln(os.Stderr, "  registre manifest [--journal=journal] [--out=sceaux]")
 	fmt.Fprintln(os.Stderr, "  registre site   [--targets=targets.json] [--journal=journal] [--out=site/index.html] [--days=90]")
 	os.Exit(2)
 }
@@ -104,9 +108,12 @@ func probe(args []string) int {
 }
 
 func verify(args []string) int {
-	dir := "journal"
+	dir, sceaux := "journal", "sceaux"
 	if len(args) > 0 {
 		dir = args[0]
+	}
+	if len(args) > 1 {
+		sceaux = args[1]
 	}
 	entries, head, err := registre.Read(dir)
 	var broken *registre.Broken
@@ -125,6 +132,44 @@ func verify(args []string) int {
 	fmt.Printf("✓ %d measurements, from %s to %s, every line chained to the one before\n",
 		len(entries), entries[0].At.Format(time.RFC3339), entries[len(entries)-1].At.Format(time.RFC3339))
 	fmt.Printf("  head %s\n", head)
+	// The days already sealed: each manifest must still describe its file.
+	n, problems, err := registre.CheckManifests(dir, sceaux)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 2
+	}
+	for _, p := range problems {
+		fmt.Printf("✗ %s\n", p)
+	}
+	if len(problems) > 0 {
+		return 1
+	}
+	if n > 0 {
+		fmt.Printf("✓ %d sealed day%s, each manifest matching its file\n", n, map[bool]string{true: "s"}[n > 1])
+	}
+	return 0
+}
+
+// manifest writes the manifest of every closed day that has none: what the
+// nightly workflow anchors, and what the owner's key then signs.
+func manifest(args []string) int {
+	fs := flag.NewFlagSet("manifest", flag.ExitOnError)
+	journal := fs.String("journal", "journal", "the journal's directory")
+	out := fs.String("out", "sceaux", "where the days' seals live")
+	_ = fs.Parse(args)
+	written, err := registre.Manifests(*journal, *out, time.Now())
+	var broken *registre.Broken
+	if errors.As(err, &broken) {
+		fmt.Printf("✗ chain broken at %s: nothing written\n", broken)
+		return 1
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 2
+	}
+	for _, p := range written {
+		fmt.Println(" ", p)
+	}
 	return 0
 }
 
