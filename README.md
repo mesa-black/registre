@@ -6,7 +6,7 @@ Every five minutes, a GitHub runner — a machine that is not ours — opens eac
 of our sites and writes down what it answered: up or down, the HTTP status,
 the time taken, the TLS version and key exchange (X25519MLKEM768 or not), the
 certificate's fingerprint and days left. The page is at
-<https://mesa-black.github.io/registre/>.
+<https://registre.mesa.black/>.
 
 ## Why it cannot be rewritten
 
