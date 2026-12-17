@@ -94,3 +94,28 @@ func joinFr(xs []string) string {
 	}
 	return strings.Join(xs[:len(xs)-1], ", ") + " et " + xs[len(xs)-1]
 }
+
+// Strip draws one site's days as a small SVG, for the site itself to show:
+// the same cells and colours as the page, the share over the window after
+// them. Standalone: no font, script or link from elsewhere (a site serves it
+// from its own address), light and dark from the reader's system.
+func Strip(s Site) []byte {
+	const w, gap, h = 3.0, 1.0, 14.0
+	var b bytes.Buffer
+	n := len(s.Days)
+	width := float64(n)*(w+gap) - gap
+	share := "—"
+	if s.Share() >= 0 {
+		share = pct(s.Share())
+	}
+	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %.0f %.0f" width="%.0f" height="%.0f" role="img">`,
+		width+66, h, width+66, h)
+	fmt.Fprintf(&b, `<title>%s : %s sur %d jours, mesuré de l'extérieur par Registre</title>`, template.HTMLEscapeString(s.Name), share, n)
+	b.WriteString(`<style>.plein{fill:#2f6b4f}.accroc{fill:#b7832f}.panne{fill:#b03a2e}.vide{fill:#e4ddca}text{fill:#5b6275;font:11px ui-monospace,Menlo,Consolas,monospace}` +
+		`@media (prefers-color-scheme:dark){.plein{fill:#6fbf95}.accroc{fill:#d9a54e}.panne{fill:#e26a5c}.vide{fill:#33363d}text{fill:#a3a7b3}}</style>`)
+	for i, d := range s.Days {
+		fmt.Fprintf(&b, `<rect class="%s" x="%.0f" width="%.0f" height="%.0f" rx=".5"/>`, cell(d), float64(i)*(w+gap), w, h)
+	}
+	fmt.Fprintf(&b, `<text x="%.0f" y="%.1f">%s</text></svg>`+"\n", width+8, h-3, strings.ReplaceAll(share, " ", " "))
+	return b.Bytes()
+}

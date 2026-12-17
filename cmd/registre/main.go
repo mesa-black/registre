@@ -1,5 +1,6 @@
 // Command registre measures our sites from outside, keeps what they answered
-// in a chained journal, checks that journal, and draws the status page.
+// in a chained journal, checks that journal, and draws the status page, and
+// beside it each site's strip (etat/<name>.svg) for the site's own footer.
 //
 //	registre probe  [--targets=targets.json] [--journal=journal] [--from=NAME]
 //	registre verify [journal] [sceaux]
@@ -16,6 +17,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"path/filepath"
 	"sync"
 	"time"
 
@@ -203,5 +205,20 @@ func site(args []string) int {
 		return 2
 	}
 	fmt.Println(" ", *out)
+	// Each site's strip beside the page, for the site to show in its footer:
+	// etat/<name>.svg.
+	dir := filepath.Join(filepath.Dir(*out), "etat")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 2
+	}
+	for _, s := range summary.Sites {
+		path := filepath.Join(dir, s.Name+".svg")
+		if err := os.WriteFile(path, registre.Strip(s), 0o644); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 2
+		}
+		fmt.Println(" ", path)
+	}
 	return 0
 }

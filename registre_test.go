@@ -213,6 +213,23 @@ func TestReadSeals(t *testing.T) {
 	}
 }
 
+// A site's strip: one cell per day, the share after them, nothing fetched.
+func TestStrip(t *testing.T) {
+	dir := journal(t)
+	entries, head, _ := Read(dir)
+	targets := []Target{{"a.example", "https://a.example/"}, {"b.example", "https://b.example/"}}
+	s := Summarize(entries, targets, head, t0.Add(time.Hour), 3)
+	svg := string(Strip(s.Sites[1]))
+	if strings.Count(svg, "<rect") != 3 || !strings.Contains(svg, `class="panne"`) || !strings.Contains(svg, "66,66") {
+		t.Fatalf("strip: %s", svg)
+	}
+	for _, banned := range []string{"href", "<script", "@import", "url("} {
+		if strings.Contains(svg, banned) {
+			t.Errorf("the strip holds %q", banned)
+		}
+	}
+}
+
 func TestFrench(t *testing.T) {
 	for d, want := range map[time.Duration]string{20 * time.Second: "moins d'une minute", 7 * time.Minute: "7 min", 2 * time.Hour: "2 h", 134 * time.Minute: "2 h 14 min"} {
 		if got := durFr(d); got != want {
