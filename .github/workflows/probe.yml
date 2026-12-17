@@ -49,15 +49,22 @@ jobs:
           git add journal
           git commit -q -m "Measure $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -q origin HEAD:main
+      # From here on, the round is already in the journal. Publishing the page
+      # can fail on GitHub's side (its artifact API, Pages): that is a warning,
+      # not a failed run, and the next round, five minutes later, publishes
+      # again. A failure above (measure, chain, record) still fails the run.
       -
         name: Draw the page
         run: make page ENGINE=docker
+        continue-on-error: true
       -
         name: Package the page
         uses: actions/upload-pages-artifact@v5
+        continue-on-error: true
         with:
           path: site
       -
         id: deploy
         name: Publish the page
         uses: actions/deploy-pages@v5
+        continue-on-error: true
