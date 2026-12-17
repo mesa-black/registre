@@ -1,14 +1,13 @@
-# Every five minutes (GitHub may start it later, never earlier): measure each
-# site from this runner, outside our servers, append the answers to the
-# chained journal, commit them, and publish the page. A run that finds the
-# chain broken stops before writing anything.
+# Every five minutes: measure each site from this runner, outside our servers,
+# append the answers to the chained journal, commit them, and publish the
+# page. A run that finds the chain broken stops before writing anything.
 name: Probe
 
-# Off the round minutes, where every scheduled workflow on GitHub starts at once
-# and the late ones are dropped.
+# Started by a CronJob on our cluster every five minutes (k3s-stack,
+# spoke/apps/registre/tick.yaml), which only asks GitHub to run this. GitHub's
+# own schedule fired twice in a day on this repository: it was dropped. The
+# measurement still runs here, on GitHub's runner, never on our server.
 on:
-  schedule:
-    - cron: '2-59/5 * * * *'
   workflow_dispatch:
 
 # One round at a time: two rounds writing the journal at once would fork the chain.

@@ -8,6 +8,13 @@ the time taken, the TLS version and key exchange (X25519MLKEM768 or not), the
 certificate's fingerprint and days left. The page is at
 <https://registre.mesa.black/>.
 
+What starts each round is a CronJob on our cluster
+([`tick.yaml`](https://github.com/mesa-black/k3s-stack/blob/main/spoke/apps/registre/tick.yaml)):
+it only asks GitHub to run the probe, with a token that can start a workflow
+and nothing else. GitHub's own schedule, tried first, fired twice in a day. If
+our cluster stops, rounds stop, and the gap shows in the journal as hours with
+no measurement: the page says "pas de mesure", never "up".
+
 ## Why it cannot be rewritten
 
 - **A chain.** Each line of `journal/YYYY/MM/YYYY-MM-DD.jsonl` carries the
@@ -51,8 +58,8 @@ sealed day's manifest against its file. Then a day's seal, with Sablier:
 ## What it does not say
 
 What a visitor sees from elsewhere than the runner's region; an outage shorter
-than the interval between two rounds (GitHub may start a scheduled run late,
-never early). What it says, it can no longer take back.
+than the interval between two rounds (a run starts when a runner is free,
+sometimes a minute or two after the tick). What it says, it can no longer take back.
 
 ## Commands
 
