@@ -34,10 +34,10 @@ jobs:
         name: Checkout
         uses: actions/checkout@v7
       -
-        # A site that is down is written down, not a failed run: the exit
-        # status 1 of probe is expected then; 2 (the journal) is not.
+        # A site that is down is written down, not a failed run: make probe
+        # says so itself (the Makefile); only the journal's own errors fail.
         name: Measure
-        run: make probe ENGINE=docker FROM=github-runner || [ $? -eq 1 ]
+        run: make probe ENGINE=docker FROM=github-runner
       -
         name: Check the chain
         run: make verify ENGINE=docker

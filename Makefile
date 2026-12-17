@@ -36,8 +36,12 @@ build: ## Build bin/registre for this machine's system
 	@$(GO) sh -c 'GOOS=$(shell uname -s | tr A-Z a-z) GOARCH=$(shell uname -m | sed s/x86_64/amd64/) CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/registre ./cmd/registre'
 	@printf '  bin/registre\n'
 
+# probe exits 1 when a site is down, after writing it down: that is a round
+# recorded, not a failure. make would turn it into its own exit status 2 and
+# the workflow would stop before committing the outage, so it is said here.
 probe: ## Measure every target once and append to the journal (as the workflow does)
-	@$(GO) go run ./cmd/registre probe --from=$(or $(FROM),local)
+	@$(GO) go run ./cmd/registre probe --from=$(or $(FROM),local); s=$$?; \
+	 if [ $$s -eq 1 ]; then echo "  a site is down: written in the journal"; exit 0; fi; exit $$s
 
 verify: ## Check the whole journal's chain
 	@$(GO) go run ./cmd/registre verify journal
