@@ -33,6 +33,13 @@ jobs:
       -
         name: Checkout
         uses: actions/checkout@v7
+        # main as it is when this round starts, not the commit it was asked
+        # on: the concurrency group lets one writer at a time, but a round
+        # queued behind another would otherwise start from before that one's
+        # commit, extend the chain from a stale end, and fail its push
+        # (18/12/2026 19:56 and 20:11: the rounds were lost).
+        with:
+          ref: main
       -
         # A site that is down is written down, not a failed run: make probe
         # says so itself (the Makefile); only the journal's own errors fail.

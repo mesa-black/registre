@@ -27,6 +27,13 @@ jobs:
       -
         name: Checkout
         uses: actions/checkout@v7
+        # main as it is when this run starts, not the commit it was asked
+        # on: the concurrency group lets one writer at a time, but a run
+        # queued behind a probe round would otherwise start from before that
+        # round's commit and fail its push (as two probe rounds did on
+        # 18/12/2026, 19:56 and 20:11).
+        with:
+          ref: main
       -
         # The release that dates the days, by its commit: a moved tag would
         # not move what runs here.
