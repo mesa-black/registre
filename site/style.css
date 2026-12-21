@@ -1,140 +1,246 @@
-/* Registre: a bound ledger. Cream ruled paper, a red double margin, ink. */
+/*
+ * Registre, in the house style of BlackMesa Labs: cream paper, ink, and one
+ * colour, the orange of a hazard suit. A serif for what is written, a
+ * neo-grotesque for what the page says about it, monospace for what came out
+ * of a machine. Good days stay quiet, in ink; only what went wrong is
+ * coloured, amber for a slip and orange for an outage, so the eye goes there
+ * first.
+ *
+ * Behind the page, like labs' topographic map, the probe's dial: one ring a
+ * day from the opening at its centre, 288 ticks on each, one measurement
+ * every five minutes; on one ring a gap, an outage kept (tools/cadran.py
+ * draws it). In the footer, labs' mesa. Under the title, one recorder's line
+ * with a pulse running along it, the probe knocking every five minutes. All
+ * motion stops for a reader who asked for less.
+ */
 @font-face { font-family: "Instrument Serif"; src: url("fonts/instrument-serif-400-normal.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "Instrument Serif"; font-style: italic; src: url("fonts/instrument-serif-400-italic.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("fonts/archivo-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("fonts/archivo-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("fonts/archivo-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 @font-face { font-family: "Plex Mono"; src: url("fonts/ibm-plex-mono-400-normal.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "Plex Mono"; font-weight: 500; src: url("fonts/ibm-plex-mono-500-normal.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: "Bricolage"; src: url("fonts/bricolage-grotesque-400-normal.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: "Bricolage"; font-weight: 600; src: url("fonts/bricolage-grotesque-600-normal.woff2") format("woff2"); font-display: swap; }
 
 :root {
-    --papier: #fbf7ec;
-    --reglure: rgba(44, 82, 130, .13);
-    --marge: #c4483d;
-    --encre: #1f2a44;
-    --doux: #5b6275;
-    --vert: #2f6b4f;
-    --rouge: #b03a2e;
-    --ocre: #b7832f;
-    --vide: #e4ddca;
-    --cuir: #4a2f24;
-    --serif: "Instrument Serif", Georgia, serif;
-    --sans: "Bricolage", system-ui, sans-serif;
-    --mono: "Plex Mono", ui-monospace, Menlo, monospace;
-    --ligne: 1.75rem;
+    --paper:   #faf7f1;
+    --surface: #f5f1e9;
+    --ink:     #14181a;
+    --muted:   #6b6558;
+    --accent:  #b24c00;
+    --hazard:  #d9620a;
+    --warn:    #9c5510;
+    --rule:    #e2ddd1;
+    --chip:    #efe9dd;
+    --day:     #3a3f41;
+    --empty:   #e6e0d4;
+    --slip:    #c98a2b;
+    --serif:   "Instrument Serif", "Iowan Old Style", Georgia, serif;
+    --sans:    "Archivo", "Helvetica Neue", Arial, sans-serif;
+    --mono:    "Plex Mono", ui-monospace, Menlo, monospace;
+    --wrap:    52rem;
 }
 @media (prefers-color-scheme: dark) {
     :root {
-        --papier: #1d1f24;
-        --reglure: rgba(150, 175, 220, .09);
-        --marge: #a8483f;
-        --encre: #e9e3d3;
-        --doux: #a3a7b3;
-        --vert: #6fbf95;
-        --rouge: #e26a5c;
-        --ocre: #d9a54e;
-        --vide: #33363d;
-        --cuir: #120c0a;
+        --paper:   #15130e;
+        --surface: #1d1a14;
+        --ink:     #ece7dc;
+        --muted:   #9d9687;
+        --accent:  #f08a2e;
+        --hazard:  #f08a2e;
+        --warn:    #dd9750;
+        --rule:    #2e2a22;
+        --chip:    #241f18;
+        --day:     #b9b2a4;
+        --empty:   #2a261f;
+        --slip:    #d9a54e;
     }
 }
 
 * { box-sizing: border-box; }
-html { background: var(--cuir); }
+html { background: var(--paper); }
 body {
+    position: relative;
+    overflow-x: clip;
     margin: 0;
-    padding: clamp(0rem, 2vw, 1.5rem) clamp(0rem, 3vw, 2.5rem);
-    color: var(--encre);
-    font: 400 1.0625rem/var(--ligne) var(--sans);
+    color: var(--ink);
+    font: 400 1.0625rem/1.65 var(--sans);
+    -webkit-font-smoothing: antialiased;
 }
-a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+/* The dial behind the page, off the top right corner. A mask, so
+   the page gives it its colour: ink on paper, orange at night. */
+body::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -4rem;
+    right: -12rem;
+    width: min(70rem, 140vw);
+    aspect-ratio: 1;
+    background: var(--ink);
+    opacity: .08;
+    -webkit-mask: url("cadran.svg") no-repeat 0 0 / 100%;
+    mask: url("cadran.svg") no-repeat 0 0 / 100%;
+    pointer-events: none;
+}
+@media (prefers-color-scheme: dark) { body::before { background: var(--hazard); opacity: .09; } }
+/* The hand: a sweep over the same box, turning about the dial's centre,
+   its trail fading behind it. Still, it marks the last measurement. */
+body::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -4rem;
+    right: -12rem;
+    width: min(70rem, 140vw);
+    aspect-ratio: 1;
+    background: conic-gradient(from 0deg, transparent 0deg 315deg, var(--hazard) 360deg);
+    opacity: .1;
+    -webkit-mask: radial-gradient(circle closest-side, #000 96%, transparent 96.2%);
+    mask: radial-gradient(circle closest-side, #000 96%, transparent 96.2%);
+    transform: rotate(223deg);
+    pointer-events: none;
+}
+@media (prefers-color-scheme: dark) { body::after { opacity: .14; } }
+
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--hazard); }
 code, pre { font-family: var(--mono); }
 
-/* The page: ruled lines, and the margin's double red line. */
-.registre, .pied {
-    max-width: 62rem;
-    margin: 0 auto;
-    background-color: var(--papier);
-    background-image:
-        linear-gradient(90deg, transparent 3.1rem, var(--marge) 3.1rem, var(--marge) calc(3.1rem + 1px), transparent calc(3.1rem + 1px), transparent 3.35rem, var(--marge) 3.35rem, var(--marge) calc(3.35rem + 1px), transparent calc(3.35rem + 1px)),
-        repeating-linear-gradient(180deg, transparent 0 calc(var(--ligne) - 1px), var(--reglure) calc(var(--ligne) - 1px) var(--ligne));
-}
-.registre { padding: 3rem 1.5rem 2rem 4.4rem; border-radius: 4px 4px 0 0; box-shadow: 0 1px 0 rgba(0,0,0,.08); }
-.pied { padding: 1.2rem 1.5rem 2.5rem 4.4rem; border-radius: 0 0 4px 4px; color: var(--doux); font-size: .9rem; }
-.pied p { margin: 0; }
+.registre, .pied { max-width: var(--wrap); margin: 0 auto; padding-inline: clamp(1.1rem, 5vw, 2rem); }
+.registre { padding-block: clamp(2.5rem, 8vw, 5rem) 5.5rem; }
 
-/* The cover. */
-.couverture { margin-bottom: 2.5rem; }
-.cote { margin: 0; font: 500 .8rem/var(--ligne) var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--doux); }
-h1 { margin: .4rem 0 1rem; font: 400 clamp(3rem, 9vw, 5.4rem)/.95 var(--serif); }
-h1 span { display: block; font-style: italic; font-size: .46em; color: var(--marge); }
-.chapo { max-width: 40rem; margin: 0; font-size: 1.15rem; }
+/* The title. */
+.couverture { margin-bottom: 3rem; }
+.cote { margin: 0; font: 500 .72rem/1.6 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: .6rem 0 1.1rem; font: 400 clamp(3rem, 10vw, 5.6rem)/.95 var(--serif); letter-spacing: -.01em; }
+h1 span { display: block; margin-top: .25rem; font-style: italic; font-size: .44em; color: var(--muted); }
+.chapo { max-width: 38rem; margin: 0; font: 400 clamp(1.25rem, 2.6vw, 1.5rem)/1.4 var(--serif); }
 
-/* A folio: its number in the margin's style, its title in ink. */
-.folio { margin-top: 2.8rem; }
-h2 { display: flex; align-items: baseline; gap: 1rem; margin: 0 0 1.2rem; font: 400 2rem/1.1 var(--serif); }
-h2 span { font: 500 .72rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--marge); white-space: nowrap; }
+/* The line under the title: one trace, a beat at each measurement. */
+.trace { display: block; width: 100%; height: auto; margin: 2.2rem 0 0; overflow: visible; }
+.trace path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.trace-fond { stroke: var(--ink); stroke-width: 1.2; opacity: .55; }
+.trace-pouls { stroke: var(--hazard); stroke-width: 2; stroke-dasharray: 0 1000; opacity: 0; }
+.trace-point { fill: var(--hazard); }
+.trace-halo { fill: none; stroke: var(--hazard); stroke-width: 1.2; opacity: 0; transform-box: fill-box; transform-origin: center; }
 
-/* The gauge: the period the strips cover, from a week to the opening. The
-   cells stay; what each one stands for changes. */
-.jauge { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; margin: -.4rem 0 1.4rem; }
+/* A part: its number in orange monospace, its title in the serif. */
+.folio { margin-top: 3.6rem; }
+h2 { display: flex; align-items: baseline; gap: .9rem; margin: 0 0 1.4rem; padding-top: 1rem; border-top: 1px solid var(--rule); font: 400 clamp(1.7rem, 4vw, 2.2rem)/1.1 var(--serif); }
+h2 span { font: 500 .72rem/1 var(--mono); letter-spacing: .1em; color: var(--accent); }
+
+/* The gauge: the period the strips cover. */
+.jauge { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; margin: -.4rem 0 1.6rem; }
 .jauge[hidden] { display: none; }
-.jauge label { font: 500 .72rem/var(--ligne) var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--doux); }
-.jauge input { flex: 1 1 10rem; max-width: 22rem; margin: 0; accent-color: var(--marge); }
-.jauge output { font: 500 .85rem/var(--ligne) var(--mono); color: var(--encre); }
+.jauge label { font: 500 .7rem/1.6 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.jauge input { flex: 1 1 10rem; max-width: 22rem; margin: 0; accent-color: var(--hazard); }
+.jauge output { font: 500 .85rem/1.6 var(--mono); }
 
-/* Each site, a ledger line. */
-.sites { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.6rem; }
-.site-tete { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
-h3 { margin: 0; font: 600 1.15rem/1.3 var(--sans); }
-h3 a { text-decoration: none; }
-h3 a:hover { text-decoration: underline; }
+/* Each site. */
+.sites { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.9rem; }
+.site-tete { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; }
+h3 { margin: 0; font: 600 1.1rem/1.3 var(--sans); }
+h3 a { color: var(--ink); text-decoration: none; }
+h3 a:hover { color: var(--hazard); }
+
+/* The state: a chip, with a light that beats while the site answers. */
 .tampon {
-    display: inline-block; padding: .12rem .55rem; border: 2px solid currentColor; border-radius: 3px;
-    font: 500 .72rem/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; transform: rotate(-2deg);
+    display: inline-flex; align-items: center; gap: .45rem;
+    padding: .18rem .6rem; border-radius: 999px; background: var(--chip);
+    font: 500 .68rem/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
 }
-.en-service { color: var(--vert); }
-.hors-service { color: var(--rouge); transform: rotate(-4deg); }
-.tampon.vide { color: var(--doux); border-style: dashed; }
+.tampon::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; }
+.en-service { color: var(--ink); }
+.en-service::before { background: var(--hazard); }
+.hors-service { color: var(--paper); background: var(--hazard); }
+.hors-service::before { background: var(--paper); }
+.tampon.vide { background: transparent; border: 1px dashed var(--rule); }
 
-/* The days: one cell each, the oldest on the left. */
-.bande { list-style: none; margin: .6rem 0 .3rem; padding: 0; display: grid; grid-template-columns: repeat(90, minmax(0, 1fr)); gap: 2px; height: 2rem; }
-.bande li { border-radius: 1px; background: var(--vide); }
-.bande .plein { background: var(--vert); }
-.bande .accroc { background: var(--ocre); }
-.bande .panne { background: var(--rouge); }
-.site-pied { display: flex; flex-wrap: wrap; gap: .2rem 1.2rem; margin: 0; font: 400 .82rem/1.5 var(--mono); color: var(--doux); }
-.site-pied b { color: var(--encre); font-weight: 500; }
-.hybride { color: var(--vert); }
-.classique { color: var(--ocre); }
+/* The days: one cell each, the oldest on the left. Quiet in ink when all
+   went well; amber for a slip, orange for an outage. */
+.bande { list-style: none; margin: .7rem 0 .35rem; padding: 0; display: grid; grid-template-columns: repeat(90, minmax(0, 1fr)); gap: 2px; height: 1.9rem; }
+.bande li { border-radius: 1.5px; background: var(--empty); }
+.bande .plein { background: var(--day); }
+.bande .accroc { background: var(--slip); }
+.bande .panne { background: var(--hazard); }
+.site-pied { display: flex; flex-wrap: wrap; gap: .2rem 1.2rem; margin: 0; font: 400 .78rem/1.5 var(--mono); color: var(--muted); }
+.site-pied b { color: var(--ink); font-weight: 500; }
+.hybride { color: var(--accent); }
+.classique { color: var(--warn); }
 
-/* The incidents, as entries in a register. */
+/* The outages, as entries. */
 .actes { list-style: none; margin: 0; padding: 0; }
-.acte { display: grid; grid-template-columns: 13rem 1fr; gap: 0 1.5rem; padding: .6rem 0; border-top: 1px dashed var(--reglure); }
-.acte-date { margin: 0; font: 500 .85rem/var(--ligne) var(--mono); color: var(--doux); }
+.acte { display: grid; grid-template-columns: 13rem 1fr; gap: 0 1.5rem; padding: .7rem 0; border-top: 1px solid var(--rule); }
+.acte-date { margin: 0; font: 500 .82rem/1.65 var(--mono); color: var(--muted); }
 .acte-texte { margin: 0; }
-.acte-texte em { color: var(--rouge); font-style: normal; font-weight: 600; }
-.acte-preuve { grid-column: 2; margin: 0; font: 400 .78rem/1.5 var(--mono); color: var(--doux); }
-.acte.ouvert .acte-date { color: var(--rouge); }
-.neant { margin: 0; font: italic 400 1.6rem/1.3 var(--serif); color: var(--doux); }
+.acte-texte em { color: var(--hazard); font-style: normal; font-weight: 600; }
+.acte-preuve { grid-column: 2; margin: 0; font: 400 .76rem/1.5 var(--mono); color: var(--muted); }
+.acte.ouvert .acte-date { color: var(--hazard); }
+.neant { margin: 0; font: italic 400 1.6rem/1.3 var(--serif); color: var(--muted); }
 
 /* How to check it without us. */
-.verifier p { max-width: 44rem; }
-.verifier pre { margin: 1rem 0; padding: .9rem 1rem; overflow-x: auto; border-left: 3px solid var(--marge); background: rgba(0,0,0,.035); font-size: .85rem; line-height: 1.6; }
-.sceau-titre { margin: 1.6rem 0 .4rem; font: 400 1.35rem/1.2 var(--serif); }
+.verifier p { max-width: 42rem; }
+.verifier pre { margin: 1.1rem 0; padding: .95rem 1.1rem; overflow-x: auto; border-radius: 4px; background: var(--surface); border: 1px solid var(--rule); font-size: .84rem; line-height: 1.65; }
+.sceau-titre { margin: 2rem 0 .4rem; font: 400 1.35rem/1.2 var(--serif); }
 .empreinte { margin: 0; }
-.empreinte code { display: block; overflow-wrap: anywhere; font-size: .85rem; color: var(--marge); }
-.note { color: var(--doux); font-size: .92rem; }
+.empreinte code { display: block; overflow-wrap: anywhere; font-size: .84rem; color: var(--accent); }
+.note { color: var(--muted); font-size: .92rem; }
+
+.pied { position: relative; padding-block: 2rem 3rem; border-top: 1px solid var(--rule); font: 400 .74rem/1.7 var(--mono); color: var(--muted); }
+.pied p { margin: 0; }
+/* The mesa, as on labs: a line drawing set on the footer's rule, at the
+   right of the column, stars in orange. */
+.mesa { position: absolute; right: clamp(1.1rem, 5vw, 2rem); bottom: calc(100% + 1px); width: min(15rem, 55%); height: auto; color: var(--ink); opacity: .7; pointer-events: none; }
+.mesa-etoiles { color: var(--hazard); }
+
+/* Motion. */
+@media (prefers-reduced-motion: no-preference) {
+    /* The pulse runs the length of the line, then the last measurement's
+       light beats once; again every few seconds. */
+    .trace-pouls { animation: pouls 6s cubic-bezier(.45, 0, .55, 1) infinite; }
+    .trace-halo { animation: halo 6s ease-out infinite; }
+    body::after { animation: balayage 12s linear infinite; }
+    .en-service::before { animation: battement 2.4s ease-in-out infinite; }
+    /* The strips come in from the oldest day to today, once. */
+    .bande li { animation: entree .5s ease-out both; }
+    .bande li:nth-child(10n+1) { animation-delay: .02s; }
+    .bande li:nth-child(10n+2) { animation-delay: .04s; }
+    .bande li:nth-child(10n+3) { animation-delay: .06s; }
+    .bande li:nth-child(10n+4) { animation-delay: .08s; }
+    .bande li:nth-child(10n+5) { animation-delay: .10s; }
+    .bande li:nth-child(10n+6) { animation-delay: .12s; }
+    .bande li:nth-child(10n+7) { animation-delay: .14s; }
+    .bande li:nth-child(10n+8) { animation-delay: .16s; }
+    .bande li:nth-child(10n+9) { animation-delay: .18s; }
+    .bande li:nth-child(10n)   { animation-delay: .20s; }
+    .bande li:nth-child(n+31) { animation-duration: .7s; }
+    .bande li:nth-child(n+61) { animation-duration: .9s; }
+}
+@keyframes pouls {
+    0%   { stroke-dasharray: 0 1000; stroke-dashoffset: 0; opacity: 0; }
+    6%   { opacity: 1; }
+    70%  { stroke-dasharray: 90 1000; stroke-dashoffset: -910; opacity: 1; }
+    80%  { stroke-dasharray: 0 1000; stroke-dashoffset: -1000; opacity: 0; }
+    100% { stroke-dasharray: 0 1000; stroke-dashoffset: -1000; opacity: 0; }
+}
+@keyframes halo {
+    0%, 74% { transform: scale(.6); opacity: 0; }
+    76%     { opacity: .9; }
+    100%    { transform: scale(3.4); opacity: 0; }
+}
+@keyframes balayage { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes battement { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes entree { from { opacity: 0; transform: scaleY(.2); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+}
 
 @media (max-width: 40rem) {
-    .registre { padding: 2rem 1rem 1.5rem 2.6rem; border-radius: 0; }
-    .pied { padding-left: 2.6rem; padding-right: 1rem; }
-    .registre, .pied {
-        background-image:
-            linear-gradient(90deg, transparent 1.6rem, var(--marge) 1.6rem, var(--marge) calc(1.6rem + 1px), transparent calc(1.6rem + 1px), transparent 1.8rem, var(--marge) 1.8rem, var(--marge) calc(1.8rem + 1px), transparent calc(1.8rem + 1px)),
-            repeating-linear-gradient(180deg, transparent 0 calc(var(--ligne) - 1px), var(--reglure) calc(var(--ligne) - 1px) var(--ligne));
-    }
     .bande { grid-template-columns: repeat(45, minmax(0, 1fr)); height: 1.5rem; }
     .bande li:nth-child(-n+45) { display: none; }
-    h2 { flex-direction: column; gap: .3rem; }
+    h2 { flex-direction: column; gap: .35rem; }
     .acte { grid-template-columns: 1fr; }
     .acte-preuve { grid-column: 1; }
+    body::before, body::after { right: -20rem; }
+    body::before { opacity: .05; }
 }

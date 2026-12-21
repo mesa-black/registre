@@ -74,5 +74,5 @@ seals, `make manifest` and `make anchor` (nightly), `make key` (once) and
 
 ## Licence
 
-MIT. Fonts in `site/fonts` (Instrument Serif, IBM Plex Mono, Bricolage
-Grotesque) are under the SIL Open Font License.
+MIT. Fonts in `site/fonts` (Instrument Serif, IBM Plex Mono, Archivo) are
+under the SIL Open Font License.
