@@ -1,5 +1,12 @@
 [
   {
+    "target": "mesa.black",
+    "start": "2026-12-22T07:41:31Z",
+    "cause": "Probablement la même famille que les pannes du 17 : le serveur manque de mémoire, et une tâche quotidienne de Stellar venait de démarrer (07:40 UTC). Le serveur a ralenti, et le blog, réglé pour se retirer après quinze secondes sans réponse, est sorti du circuit. « Probablement » : les journaux du serveur pour cette minute ne nous sont pas accessibles sans droits d'administration, et la même tâche n'a rien fait tomber les quatre jours précédents.",
+    "fix": "",
+    "written": "2026-12-22"
+  },
+  {
     "target": "observatoire.mesa.black",
     "start": "2026-12-17T19:20:42Z",
     "cause": "Le serveur manquait de mémoire et en déplaçait une partie sur le disque. À chaque pointe, tout ralentissait quelques secondes. L'Observatoire était réglé pour se retirer au premier retard d'une seconde : le point d'entrée n'avait plus personne à qui transmettre, d'où le 503.",
