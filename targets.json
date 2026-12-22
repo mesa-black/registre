@@ -2,5 +2,6 @@
     { "name": "mesa.black", "url": "https://mesa.black/" },
     { "name": "observatoire.mesa.black", "url": "https://observatoire.mesa.black/" },
     { "name": "stellar.mesa.black", "url": "https://stellar.mesa.black/" },
-    { "name": "facteur.mesa.black", "url": "https://facteur.mesa.black/" }
+    { "name": "facteur.mesa.black", "url": "https://facteur.mesa.black/" },
+    { "name": "capsule.mesa.black", "url": "https://capsule.mesa.black/healthz" }
 ]
