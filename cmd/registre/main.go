@@ -5,7 +5,7 @@
 //	registre probe  [--targets=targets.json] [--journal=journal] [--from=NAME]
 //	registre verify [journal] [sceaux]
 //	registre manifest [--journal=journal] [--out=sceaux]
-//	registre site   [--targets=targets.json] [--journal=journal] [--sceaux=sceaux] [--out=site/index.html] [--days=90]
+//	registre site   [--targets=targets.json] [--journal=journal] [--sceaux=sceaux] [--out=site/index.html] [--days=90] [--causes=causes.json]
 //
 // Exit status: 0 when everything answered (probe) or the chain holds
 // (verify); 1 when a site is down or the chain is broken; 2 on a usage error.
@@ -52,7 +52,7 @@ func usage() {
 	fmt.Fprintln(os.Stderr, "  registre probe  [--targets=targets.json] [--journal=journal] [--from=NAME]")
 	fmt.Fprintln(os.Stderr, "  registre verify [journal] [sceaux]")
 	fmt.Fprintln(os.Stderr, "  registre manifest [--journal=journal] [--out=sceaux]")
-	fmt.Fprintln(os.Stderr, "  registre site   [--targets=targets.json] [--journal=journal] [--sceaux=sceaux] [--out=site/index.html] [--days=90]")
+	fmt.Fprintln(os.Stderr, "  registre site   [--targets=targets.json] [--journal=journal] [--sceaux=sceaux] [--out=site/index.html] [--days=90] [--causes=causes.json]")
 	os.Exit(2)
 }
 
@@ -182,7 +182,13 @@ func site(args []string) int {
 	sceaux := fs.String("sceaux", "sceaux", "where the days' seals live")
 	out := fs.String("out", "site/index.html", "where to write the page")
 	days := fs.Int("days", 90, "days shown on each site's strip")
+	causesPath := fs.String("causes", "causes.json", "why the incidents happened, written afterwards")
 	_ = fs.Parse(args)
+	causes, err := registre.LoadCauses(*causesPath)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 2
+	}
 	ts, err := registre.LoadTargets(*targets)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -195,6 +201,7 @@ func site(args []string) int {
 	}
 	summary := registre.Summarize(entries, ts, head, time.Now(), *days)
 	summary.Seals = registre.ReadSeals(*sceaux)
+	registre.Explain(summary.Incidents, causes)
 	page, err := registre.Page(summary)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)

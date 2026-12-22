@@ -50,6 +50,7 @@ type Incident struct {
 	End     time.Time
 	Count   int
 	Error   string
+	Cause   *Cause // written afterwards, see causes.go
 }
 
 // Duration of the incident; until now when it is still open.

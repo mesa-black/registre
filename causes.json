@@ -1,0 +1,16 @@
+[
+  {
+    "target": "observatoire.mesa.black",
+    "start": "2026-12-17T19:20:42Z",
+    "cause": "Le serveur manquait de mémoire et en déplaçait une partie sur le disque. À chaque pointe, tout ralentissait quelques secondes. L'Observatoire était réglé pour se retirer au premier retard d'une seconde : le point d'entrée n'avait plus personne à qui transmettre, d'où le 503.",
+    "fix": "Le 18 décembre, l'Observatoire tolère des retards de 3 secondes avant de se retirer, et les tâches qui démarraient toutes les cinq minutes tournent désormais en continu. Le manque de mémoire, lui, demeure.",
+    "written": "2026-12-22"
+  },
+  {
+    "target": "observatoire.mesa.black",
+    "start": "2026-12-17T20:15:38Z",
+    "cause": "La même que celle de 20:20 : un ralentissement du serveur, à court de mémoire, qui a fait se retirer l'Observatoire.",
+    "fix": "Corrigé avec la précédente, le 18 décembre.",
+    "written": "2026-12-22"
+  }
+]

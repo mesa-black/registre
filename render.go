@@ -72,6 +72,10 @@ func cell(d Day) string {
 // Page renders the status page.
 func Page(s Summary) ([]byte, error) {
 	t, err := template.New("page").Funcs(template.FuncMap{
+		"day": func(s string) time.Time {
+			d, _ := time.ParseInLocation("2006-01-02", s, paris)
+			return d.Add(12 * time.Hour)
+		},
 		"dateFr": dateFr, "stampFr": stampFr, "pct": pct, "cell": cell,
 		"dur":   func(i Incident) string { return durFr(i.Duration(s.Now)) },
 		"short": short,

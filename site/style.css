@@ -175,6 +175,10 @@ h3 a:hover { color: var(--hazard); }
 .acte-texte { margin: 0; }
 .acte-texte em { color: var(--hazard); font-style: normal; font-weight: 600; }
 .acte-preuve { grid-column: 2; margin: 0; font: 400 .76rem/1.5 var(--mono); color: var(--muted); }
+.acte-cause { grid-column: 2; margin: .35rem 0 .2rem; }
+.acte-cause span { font: 600 .7rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-right: .35rem; }
+.acte-cause small { display: block; margin-top: .2rem; font: 400 .72rem/1.4 var(--mono); color: var(--muted); }
+.acte-cause.inconnue { color: var(--muted); font-style: italic; }
 .acte.ouvert .acte-date { color: var(--hazard); }
 .neant { margin: 0; font: italic 400 1.6rem/1.3 var(--serif); color: var(--muted); }
 
@@ -240,7 +244,7 @@ h3 a:hover { color: var(--hazard); }
     .bande li:nth-child(-n+45) { display: none; }
     h2 { flex-direction: column; gap: .35rem; }
     .acte { grid-template-columns: 1fr; }
-    .acte-preuve { grid-column: 1; }
+    .acte-preuve, .acte-cause { grid-column: 1; }
     body::before, body::after { right: -20rem; }
     body::before { opacity: .05; }
 }

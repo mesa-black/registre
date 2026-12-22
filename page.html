@@ -66,6 +66,11 @@
       <p class="acte-date">{{stampFr .Start}}</p>
       <p class="acte-texte"><b>{{join .Targets}}</b> {{if gt (len .Targets) 1}}ne répondent plus{{else}}ne répond plus{{end}}{{if .Error}} ({{.Error}}){{end}}.
         {{- if .End.IsZero}} <em>En cours depuis {{dur .}}.</em>{{else}} De retour le {{stampFr .End}}, après {{dur .}}.{{end}}</p>
+      {{- with .Cause}}
+      <p class="acte-cause"><span>Cause</span> {{.Text}}{{if .Fix}} <span>Fait</span> {{.Fix}}{{end}} <small>Écrit le {{dateFr (day .Written)}}, après coup.</small></p>
+      {{- else}}{{if not .End.IsZero}}
+      <p class="acte-cause inconnue"><span>Cause</span> pas encore expliquée.</p>
+      {{- end}}{{end}}
       <p class="acte-preuve">{{.Count}} mesure{{if gt .Count 1}}s{{end}} en échec{{if gt (len .Targets) 1}} pour chacun{{end}}</p>
     </li>
   {{- end}}
@@ -78,6 +83,7 @@
 <section class="folio verifier" aria-labelledby="verifier">
   <h2 id="verifier"><span>03</span>Le vérifier sans nous croire</h2>
   <p>Le registre est un dépôt public. Chaque mesure y est une ligne de <code>journal/</code>, qui porte l'empreinte SHA-256 de la précédente. Retirer, modifier ou ajouter une ligne après coup casse toutes celles qui suivent.</p>
+  <p>Les causes des pannes, elles, ne sont pas des mesures&nbsp;: la sonde voit qu'un site tombe, jamais pourquoi. Nous les écrivons après coup dans <code>causes.json</code>, hors du journal chaîné, pour pouvoir les préciser sans toucher une seule mesure. L'historique Git garde chacune de leurs versions.</p>
   <pre><code>git clone https://github.com/mesa-black/registre
 cd registre
 go run ./cmd/registre verify journal</code></pre>
