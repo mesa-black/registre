@@ -1,0 +1,9 @@
+{
+    "format": "registre-day/1",
+    "day": "2026-12-22",
+    "file": "journal/2026/12/2026-12-22.jsonl",
+    "sha256": "9cf0548fc5a6d1bacc7f6a5445b539897c8bafcaa806faae16645726ce90f4e1",
+    "lines": 1376,
+    "prev": "cdec21e575f54cdad17d425f2b57251b363871d02679344ca69ad3d2ab5ced7a",
+    "head": "68b9402aacd6f7de035ff0454fe52ab5d1d0caba0d09d60286dc18d951806bef"
+}
