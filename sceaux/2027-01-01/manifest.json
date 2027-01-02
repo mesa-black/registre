@@ -1,0 +1,9 @@
+{
+    "format": "registre-day/1",
+    "day": "2027-01-01",
+    "file": "journal/2027/01/2027-01-01.jsonl",
+    "sha256": "52eb4e9af5dadb374581e3ac5d5af9533e4fd5ea1f27cc3868595662fd1450ab",
+    "lines": 1435,
+    "prev": "29043a227d6b880011dd0f767036dfa176d6615884b683b7a5361bf8154be123",
+    "head": "2adfe48a3df94448bda37d73e6800e3aba893c874874616fc44e02e75a65e7a2"
+}
